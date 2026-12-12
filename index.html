@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questudia · Diseño de Interfaces Web</title>
+<meta name="claude:search" content="Aplicación de estudio gamificada para preparar el examen de Diseño de Interfaces Web de 2º de DAW: temario completo para leer, resúmenes por capítulos, tests con corrección y explicación, simulacro de examen cronometrado de 30 preguntas, tarjetas de repaso y preguntas de desarrollo. Panel azul con nivel, experiencia, misiones diarias y cuenta atrás al examen. Parecido a una app de flashcards o a un Duolingo de estudio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<!-- Barra superior: marca, navegación y nivel -->
+<header class="top">
+  <div class="in">
+    <a class="marca" href="#panel"><i>Q</i>Questudia</a>
+    <nav aria-label="Secciones">
+      <a href="#panel" data-v="panel">Panel</a>
+      <a href="#temario" data-v="temario">Temario</a>
+      <a href="#simulacro" data-v="simulacro">Simulacro</a>
+      <a href="#tarjetas" data-v="tarjetas">Tarjetas</a>
+      <a href="#desarrollo" data-v="desarrollo">Desarrollo</a>
+    </nav>
+    <div class="chipNivel" id="chipNivel"></div>
+  </div>
+</header>
+
+<!-- Aquí app.js pinta cada pantalla -->
+<main id="app" aria-live="polite"></main>
+
+<!-- Barra inferior para móvil -->
+<nav class="tabbar" aria-label="Secciones">
+  <a href="#panel" data-v="panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Panel</a>
+  <a href="#temario" data-v="temario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 7h6"/></svg>Temario</a>
+  <a href="#simulacro" data-v="simulacro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Simulacro</a>
+  <a href="#tarjetas" data-v="tarjetas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Tarjetas</a>
+  <a href="#desarrollo" data-v="desarrollo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>Desarrollo</a>
+</nav>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<!-- Primero los datos, después la lógica -->
+<script src="js/temario-interfaces.js"></script>
+<script src="js/preguntas-extra.js"></script>
+<script src="js/temario-texto.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
