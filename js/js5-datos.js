@@ -17,16 +17,16 @@ JS5.ASIGNATURA = {
   id: 'js5',
   corto: 'JavaScript T5',
   nombre: 'JavaScript · Tema 5: DOM y eventos',
-  examen: null,                 // fecha aún sin confirmar
-  fecha: 'fecha por confirmar',
-  formato: 'Teoría del DOM y eventos + ejercicios de código como los de clase',
-  reparto: 'Cuando sepas la fecha y el formato del examen, se ajusta la cuenta atrás y el simulacro.',
+  examen: '2026-12-17T00:00:00',   // jueves 17 (la hora aún no la sabemos: cuenta hasta el inicio del día)
+  fecha: 'jueves 17 dic',
+  formato: '50 preguntas tipo test + parte práctica',
+  reparto: 'Para la práctica, entrena con los ejercicios de código: escribir el JavaScript y probarlo.',
   fuente: 'tu PDF del tema 5 (Modelo de objetos del documento) y los ejercicios de clase 5-01 a 5-04',
   buscarEj: 'closest, dataset, burbujeo…',
-  simN: 25, simMin: 35, simPorMod: 2,
-  simNota: 'un tiempo orientativo hasta que sepas el formato real del examen',
+  simN: 50, simMin: 50, simPorMod: 4,
+  simNota: 'un minuto por pregunta (si te dicen cuánto dura de verdad el test, se cambia)',
   desaTitulo: 'Ejercicios de código',
-  desaIntro: 'Ejercicios como los de clase: lee el enunciado, escribe el JavaScript y pulsa «Probar» para verlo funcionar. Después compara con la solución.'
+  desaIntro: 'Para la parte práctica del examen. Ejercicios como los de clase: lee el enunciado, escribe el JavaScript y pulsa «Probar» para verlo funcionar. Después compara con la solución.'
 };
 
 JS5.MODULOS = [
