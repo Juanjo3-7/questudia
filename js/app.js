@@ -17,6 +17,30 @@
    ========================================================= */
 'use strict';
 
+/* ---------- 0. ASIGNATURA ELEGIDA ----------
+   Hay dos asignaturas. Los datos de Interfaces se cargan en variables
+   globales (MODULOS, PREGUNTAS…); si eliges JavaScript, se cambian por
+   los de JS5. Cambiar de asignatura guarda la elección y recarga la página.
+   Cada asignatura tiene su propio progreso. */
+const ASIGNATURAS = [
+  { id: 'diw', corto: 'Interfaces' },
+  { id: 'js5', corto: 'JavaScript T5' }
+];
+const CLAVE_ASIG = 'questudia-asignatura';
+let asigElegida = 'diw';
+try { asigElegida = localStorage.getItem(CLAVE_ASIG) || 'diw'; } catch (e) { /* nada */ }
+if (asigElegida === 'js5' && typeof JS5 !== 'undefined') {
+  ({ ASIGNATURA, MODULOS, TEORIA, PREGUNTAS, TARJETAS, DESARROLLOS, TEMARIO } = JS5);
+}
+document.title = 'Questudia · ' + ASIGNATURA.nombre;
+
+function cambiarAsignatura(id) {
+  if (id === ASIGNATURA.id) return;
+  try { localStorage.setItem(CLAVE_ASIG, id); } catch (e) { /* nada */ }
+  location.hash = 'panel';
+  location.reload();
+}
+
 /* ---------- 1. UTILIDADES ---------- */
 const app = document.getElementById('app');
 
@@ -63,7 +87,7 @@ function aviso(texto, tipo = '') {
      sims    → historial de simulacros
      sim     → simulacro en curso (para no perderlo si recargas)
      ts      → fecha de la última modificación (para sincronizar móvil y PC) */
-const CLAVE = 'questudia-diw-v1';
+const CLAVE = 'questudia-' + ASIGNATURA.id + '-v1';   // Interfaces sigue siendo 'questudia-diw-v1'
 const VACIO = () => ({ xp: 0, preg: {}, tarj: {}, desa: {}, dias: {}, sims: [], sim: null, leido: {}, ts: 0 });
 
 function cargarLocal() {
@@ -95,7 +119,7 @@ const nube = {
       if (!db || !user) return;
       const id = await user.id();
       this.db = db;
-      this.ruta = 'data/users/' + id + '/diw';          // documento privado de cada persona
+      this.ruta = 'data/users/' + id + '/' + ASIGNATURA.id;   // documento privado de cada persona y asignatura
       const snap = await Promise.race([
         db.doc(this.ruta).get(),
         new Promise((_, no) => setTimeout(() => no(new Error('tiempo')), 10000))
@@ -233,6 +257,7 @@ const ICO = {
 };
 
 function cuentaAtras() {
+  if (!ASIGNATURA.examen) return 'Fecha <span>por confirmar</span>';
   const ms = new Date(ASIGNATURA.examen) - new Date();
   if (ms <= 0) return '¡Hoy es el examen!';
   const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
@@ -250,6 +275,10 @@ function vistaPanel() {
   const mejor = E.sims.length ? Math.max(...E.sims.map(s => s.nota)) : null;
 
   app.innerHTML = `
+  <div class="asignaturas" role="group" aria-label="Asignatura">
+    <span>Asignatura:</span>
+    ${ASIGNATURAS.map(a => `<button data-asig="${a.id}" aria-pressed="${a.id === ASIGNATURA.id}">${esc(a.corto)}</button>`).join('')}
+  </div>
   <section class="hero">
     <div class="saludo">
       <div>
@@ -263,9 +292,9 @@ function vistaPanel() {
       </div>
     </div>
     <div class="examen">
-      <small>Examen de ${esc(ASIGNATURA.nombre)} · miércoles 16 dic, 20:45</small>
+      <small>Examen de ${esc(ASIGNATURA.nombre)} · ${esc(ASIGNATURA.fecha)}</small>
       <div class="cuenta" id="cuenta">${cuentaAtras()}</div>
-      <p>${esc(ASIGNATURA.formato)}. Reparto: 45 min test, 35 min desarrollo y 10 min para repasar.</p>
+      <p>${esc(ASIGNATURA.formato)}. ${esc(ASIGNATURA.reparto)}</p>
     </div>
   </section>
 
@@ -273,10 +302,10 @@ function vistaPanel() {
     <h2>¿Qué hacemos?</h2>
     <div class="acciones">
       <a class="acc" href="#temario"><span class="ico">${ICO.libro}</span><b>Temario</b><span>${Object.keys(E.leido).length} de ${MODULOS.length} capítulos leídos</span></a>
-      <a class="acc dest" href="#simulacro"><span class="ico">${ICO.reloj}</span><b>Simulacro de examen</b><span>30 preguntas · 45 min</span></a>
+      <a class="acc dest" href="#simulacro"><span class="ico">${ICO.reloj}</span><b>Simulacro de examen</b><span>${ASIGNATURA.simN} preguntas · ${ASIGNATURA.simMin} min</span></a>
       <a class="acc" href="#fallos"><span class="ico">${ICO.rayo}</span><b>Repasar fallos</b><span>${fallos ? fallos + ' preguntas por corregir' : 'No tienes fallos pendientes'}</span></a>
       <a class="acc" href="#tarjetas"><span class="ico">${ICO.carta}</span><b>Tarjetas</b><span>${TARJETAS.length} conceptos que se confunden</span></a>
-      <a class="acc" href="#desarrollo"><span class="ico">${ICO.lapiz}</span><b>Desarrollo</b><span>${DESARROLLOS.length} preguntas para escribir</span></a>
+      <a class="acc" href="#desarrollo"><span class="ico">${ICO.lapiz}</span><b>${esc(ASIGNATURA.desaTitulo)}</b><span>${DESARROLLOS.length} ${DESARROLLOS.some(d => d.codigo) ? 'ejercicios para programar y explicar' : 'preguntas para escribir'}</span></a>
     </div>
   </section>
 
@@ -310,8 +339,10 @@ function vistaPanel() {
   <div class="pie">
     <span>Precisión: <b>${precision}%</b> (${aciertos} aciertos, ${errores} fallos)</span>
     <span>Simulacros: ${E.sims.length}${mejor !== null ? ' · mejor nota <b>' + mejor.toFixed(1) + '</b>' : ''}</span>
-    <span>Fuente: tu guía de estudio de Interfaces (capítulos 1-6 y prácticas)</span>
+    <span>Fuente: ${esc(ASIGNATURA.fuente)}</span>
   </div>`;
+
+  app.querySelectorAll('[data-asig]').forEach(b => b.onclick = () => cambiarAsignatura(b.dataset.asig));
 }
 
 // Actualiza la cuenta atrás cada 30 segundos si está a la vista
@@ -513,7 +544,9 @@ document.addEventListener('keydown', ev => {
 });
 
 /* ----- Simulacro ----- */
-const MIN_SIM = 45;
+const MIN_SIM = ASIGNATURA.simMin || 45;
+const N_SIM = ASIGNATURA.simN || 30;
+const POR_MOD = ASIGNATURA.simPorMod || 3;
 
 function vistaSimulacro() {
   // Si hay uno a medias (por ejemplo, recargaste la página), se recupera
@@ -528,8 +561,8 @@ function vistaSimulacro() {
     <div style="flex:1 1 260px"><h1>Simulacro de examen</h1><p>Como el día del examen: sin corrección hasta que entregues.</p></div></div>
   <div class="teoria">
     <article class="bloque"><h3>Cómo funciona</h3><ul>
-      <li><b>30 preguntas</b> al azar de todos los capítulos (al menos 3 de cada uno).</li>
-      <li><b>${MIN_SIM} minutos</b>: el tiempo que te recomienda tu guía para la parte tipo test. Al acabar el tiempo se entrega solo.</li>
+      <li><b>${N_SIM} preguntas</b> al azar de todos los capítulos (al menos ${POR_MOD} de cada uno).</li>
+      <li><b>${MIN_SIM} minutos</b>: ${esc(ASIGNATURA.simNota)}. Al acabar el tiempo se entrega solo.</li>
       <li>Puedes ir hacia atrás, cambiar respuestas y <b>marcar dudas</b> para revisarlas.</li>
       <li>Al final ves tu nota sobre 10, la nota si restaran los fallos y la corrección de cada pregunta.</li>
     </ul></article>
@@ -543,11 +576,11 @@ function vistaSimulacro() {
 }
 
 function empezarSimulacro() {
-  // 3 de cada capítulo y el resto al azar
+  // Unas cuantas de cada capítulo y el resto al azar
   let elegidas = [];
-  MODULOS.forEach(m => { elegidas.push(...barajar(PREGUNTAS.filter(p => p.m === m.id)).slice(0, 3)); });
+  MODULOS.forEach(m => { elegidas.push(...barajar(PREGUNTAS.filter(p => p.m === m.id)).slice(0, POR_MOD)); });
   const resto = barajar(PREGUNTAS.filter(p => !elegidas.includes(p)));
-  elegidas = barajar([...elegidas, ...resto.slice(0, 30 - elegidas.length)]);
+  elegidas = barajar([...elegidas, ...resto.slice(0, N_SIM - elegidas.length)]);
   const ids = elegidas.map(p => p.id);
   T = { tipo: 'sim', lista: ids, orden: {}, resp: {}, dudas: {}, i: 0, inicio: Date.now(), fin: Date.now() + MIN_SIM * 60000 };
   ids.forEach(id => { T.orden[id] = barajar([0, 1, 2, 3]); });
@@ -717,8 +750,8 @@ document.addEventListener('keydown', ev => {
 function vistaListaDesarrollo() {
   app.innerHTML = `
   <div class="vh"><a class="volver" href="#panel">← Panel</a>
-    <div style="flex:1 1 260px"><h1>Preguntas de desarrollo</h1>
-    <p>En el examen hay 5 y unos 35 minutos: unos 7 minutos por pregunta. Escribe, y después comprueba qué puntos clave has puesto.</p></div></div>
+    <div style="flex:1 1 260px"><h1>${DESARROLLOS.some(d => d.codigo) ? 'Ejercicios y desarrollo' : 'Preguntas de desarrollo'}</h1>
+    <p>${esc(ASIGNATURA.desaIntro)}</p></div></div>
   <div class="dlista">
     ${DESARROLLOS.map(d => {
       const r = E.desa[d.id];
@@ -741,10 +774,17 @@ function vistaDesarrollo(id) {
     <div class="pregunta">
       <span class="etq">${esc(d.ra)} · ${esc(modulo(d.m).titulo)}</span>
       <h2>${esc(d.q)}</h2>
+      ${d.base ? `<details class="base"><summary>Ver el HTML de partida</summary><pre><code>${esc(d.base)}</code></pre></details>` : ''}
     </div>
     <div style="margin-top:14px">
-      <textarea id="texto" placeholder="Escribe aquí tu respuesta como si fuera el examen…" aria-label="Tu respuesta">${esc(r.texto)}</textarea>
-      <div class="cont"><span id="palabras"></span><button class="btn" id="crono" style="min-height:36px">⏱ Cronómetro 7 min</button></div>
+      <textarea id="texto" class="${d.codigo ? 'codigo' : ''}" spellcheck="${d.codigo ? 'false' : 'true'}"
+        placeholder="${d.codigo ? 'Escribe aquí tu JavaScript (sin la etiqueta <script>)…' : 'Escribe aquí tu respuesta como si fuera el examen…'}" aria-label="Tu respuesta">${esc(r.texto)}</textarea>
+      <div class="cont"><span id="palabras"></span>
+        <span class="der">
+          ${d.base ? '<button class="btn" id="probar" style="min-height:36px">▶ Probar mi código</button>' : ''}
+          <button class="btn" id="crono" style="min-height:36px">⏱ Cronómetro ${d.codigo ? 15 : 7} min</button>
+        </span></div>
+      <div id="zonaPrueba"></div>
     </div>
     <div class="cta"><button class="btn pri" id="corregir">${r.abierta ? 'Ocultar corrección' : 'He terminado: ver corrección'}</button></div>
     <div id="correccion"></div>
@@ -752,9 +792,26 @@ function vistaDesarrollo(id) {
 
   const ta = document.getElementById('texto');
   const contarPalabras = () => {
+    if (d.codigo) {
+      const lineas = ta.value.trim() ? ta.value.trim().split('\n').length : 0;
+      document.getElementById('palabras').textContent = lineas + ' líneas de código';
+      return;
+    }
     const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
     document.getElementById('palabras').textContent = n + ' palabras · objetivo: unas 120-180';
   };
+  // En el textarea de código, el tabulador mete 2 espacios en vez de saltar al siguiente botón
+  if (d.codigo) ta.addEventListener('keydown', ev => {
+    if (ev.key !== 'Tab' || ev.shiftKey) return;
+    ev.preventDefault();
+    ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end');
+    ta.dispatchEvent(new Event('input'));
+  });
+  document.getElementById('probar')?.addEventListener('click', () => {
+    r.texto = ta.value;
+    guardar();
+    probarCodigo(d.base, ta.value, document.getElementById('zonaPrueba'), 'Tu código');
+  });
   contarPalabras();
   let t;
   ta.oninput = () => { contarPalabras(); clearTimeout(t); t = setTimeout(() => { r.texto = ta.value; guardar(); }, 600); };
@@ -762,7 +819,7 @@ function vistaDesarrollo(id) {
   document.getElementById('crono').onclick = ev => {
     const b = ev.currentTarget;
     clearInterval(cronoDesa);
-    const fin = Date.now() + 7 * 60000;
+    const fin = Date.now() + (d.codigo ? 15 : 7) * 60000;
     const tic = () => {
       const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
       b.textContent = s ? `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '⏱ ¡Tiempo!';
@@ -796,9 +853,13 @@ function pintarCorreccion(d, r) {
       : '<button class="btn pri" id="hecha">Guardar autoevaluación (+30 XP)</button>'}</div>
   </div>
   <div class="caja">
-    <h3>Respuesta modelo</h3>
-    <p style="margin:0">${esc(d.modelo)}</p>
+    <h3>${d.codigo ? 'Solución' : 'Respuesta modelo'}</h3>
+    ${d.codigo
+      ? `<pre><code>${esc(d.modelo)}</code></pre>${d.base ? '<div class="cta"><button class="btn" id="probarSol">▶ Probar la solución</button></div><div id="zonaSol"></div>' : ''}`
+      : `<p style="margin:0">${esc(d.modelo)}</p>`}
   </div>`;
+  document.getElementById('probarSol')?.addEventListener('click', () =>
+    probarCodigo(d.base, d.modelo, document.getElementById('zonaSol'), 'La solución'));
 
   zona.querySelectorAll('input[type=checkbox]').forEach(c => c.onchange = () => {
     r.checks[Number(c.dataset.k)] = c.checked;
@@ -810,6 +871,40 @@ function pintarCorreccion(d, r) {
     guardar();
     pintarCorreccion(d, r);
   });
+}
+
+/* Ejecuta un ejercicio de código: mete el HTML de partida y el JavaScript
+   en un iframe aislado (sandbox), para ver si funciona sin tocar la app.
+   Los errores y los console.log se muestran dentro de la propia prueba. */
+function probarCodigo(base, codigo, zona, quien) {
+  const antes = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<style>body{font-family:system-ui,sans-serif;margin:12px;font-size:15px;color:#1a1f36}
+.qs-salida{margin-top:14px;font:13px/1.45 monospace;white-space:pre-wrap;border-radius:6px;padding:6px 8px}
+.qs-log{background:#eef2ff;color:#1e3a8a}.qs-err{background:#fde8e6;color:#b42318}</style>
+<script>
+(function(){
+  function mostrar(texto, clase){
+    var p = document.createElement('pre'); p.className = 'qs-salida ' + clase; p.textContent = texto;
+    (document.body || document.documentElement).appendChild(p);
+  }
+  var log = console.log;
+  console.log = function(){ log.apply(console, arguments);
+    mostrar('console.log: ' + Array.prototype.map.call(arguments, function(x){ return typeof x === 'object' ? JSON.stringify(x) : String(x); }).join(' '), 'qs-log'); };
+  window.addEventListener('error', function(e){
+    var linea = e.lineno ? ' (línea ' + Math.max(1, e.lineno - window.QS_DESDE) + ' de tu código)' : '';
+    mostrar('Error: ' + e.message + linea, 'qs-err');
+  });
+})();
+<\/script></head><body>
+${base}
+<script>`;
+  const desde = antes.split('\n').length;     // líneas antes de la primera línea de tu código
+  const doc = antes.replace('window.QS_DESDE', String(desde)) + '\n' + codigo.replace(/<\/script/gi, '<\\/script') + '\n<\/script></body></html>';
+  zona.innerHTML = `<div class="prueba">
+    <div class="t"><span><b>${esc(quien)}</b> en marcha · usa esta mini página</span><button class="btn" data-cerrar>Cerrar</button></div>
+    <iframe sandbox="allow-scripts allow-modals" title="Prueba del ejercicio"></iframe></div>`;
+  zona.querySelector('iframe').srcdoc = doc;
+  zona.querySelector('[data-cerrar]').onclick = () => { zona.innerHTML = ''; };
 }
 
 /* ---------- 9b. TEMARIO (para leer) ----------
@@ -828,7 +923,7 @@ function vistaTemario() {
   app.innerHTML = `
   <div class="vh"><a class="volver" href="#panel">← Panel</a>
     <div style="flex:1 1 260px"><h1>Temario</h1><p>Todo lo que entra en el examen, explicado capítulo a capítulo. Llevas ${leidos} de ${MODULOS.length} leídos.</p></div></div>
-  <input class="buscar" id="buscar" type="search" placeholder="Buscar en el temario: flexbox, alt, col-md…" aria-label="Buscar en el temario">
+  <input class="buscar" id="buscar" type="search" placeholder="Buscar en el temario: ${esc(ASIGNATURA.buscarEj)}" aria-label="Buscar en el temario">
   <div id="resultados"></div>
   <div class="modulos" id="indiceCap">
     ${MODULOS.map(m => `

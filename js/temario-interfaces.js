@@ -4,15 +4,24 @@
    Este archivo SOLO tiene datos. La lógica está en app.js.
    ========================================================= */
 
-const ASIGNATURA = {
+var ASIGNATURA = {
   id: 'diw',
   nombre: 'Diseño de Interfaces Web',
   examen: '2026-12-16T20:45:00',
-  formato: '30 preguntas tipo test + 5 de desarrollo · 90 minutos'
+  formato: '30 preguntas tipo test + 5 de desarrollo · 90 minutos',
+  corto: 'Interfaces',
+  fecha: 'miércoles 16 dic, 20:45',
+  reparto: 'Reparto: 45 min test, 35 min desarrollo y 10 min para repasar.',
+  fuente: 'tu guía de estudio de Interfaces (capítulos 1-6 y prácticas)',
+  buscarEj: 'flexbox, alt, col-md…',
+  simN: 30, simMin: 45, simPorMod: 3,
+  simNota: 'el tiempo que te recomienda tu guía para la parte tipo test',
+  desaTitulo: 'Desarrollo',
+  desaIntro: 'En el examen hay 5 y unos 35 minutos: unos 7 minutos por pregunta. Escribe, y después comprueba qué puntos clave has puesto.'
 };
 
 /* ---------- MÓDULOS (capítulos) ---------- */
-const MODULOS = [
+var MODULOS = [
   { id: 'c1', n: 1, titulo: 'Fundamentos del diseño', sub: 'HCI, usabilidad, UX/UI, color y herramientas', prioridad: 'Media-alta' },
   { id: 'c2', n: 2, titulo: 'Guía de estilos y HTML', sub: 'Identidad, prototipos, HTML, formularios, tablas y casos de uso', prioridad: 'Alta' },
   { id: 'c3', n: 3, titulo: 'CSS: selectores y responsive', sub: 'Sintaxis, unidades, selectores, texto, BEM y media queries', prioridad: 'Alta' },
@@ -24,7 +33,7 @@ const MODULOS = [
 
 /* ---------- TEORÍA (resumen por módulo) ----------
    Cada bloque: t = título, p = puntos clave, code = ejemplo opcional */
-const TEORIA = {
+var TEORIA = {
   c1: [
     { t: 'Interfaz y HCI', p: [
       'Una <b>interfaz</b> es el medio por el que una persona se comunica con un sistema: navegación, contenido, controles y respuestas.',
@@ -318,7 +327,7 @@ h1 { color: var(--verde-bosque); }` },
 /* ---------- PREGUNTAS TIPO TEST ----------
    m = módulo, q = pregunta, code = fragmento opcional,
    o = opciones (la correcta es la de índice a), e = explicación */
-const PREGUNTAS = [
+var PREGUNTAS = [
   // ===== Capítulo 1 =====
   { m:'c1', q:'¿Qué estudia principalmente HCI?', o:['La interacción entre personas y sistemas informáticos','La compresión de archivos multimedia','La programación de bases de datos','La indexación en buscadores'], a:0, e:'HCI (Interacción Persona-Ordenador) estudia cómo interactúan las personas con los sistemas informáticos.' },
   { m:'c1', q:'¿Qué práctica reduce la carga cognitiva?', o:['Utilizar patrones reconocibles y consistentes','Cambiar los menús en cada página','Ocultar siempre las etiquetas','Obligar al usuario a memorizar códigos'], a:0, e:'Los patrones reconocibles evitan que el usuario tenga que aprender y recordar cosas nuevas.' },
@@ -497,7 +506,7 @@ const PREGUNTAS = [
 
 /* ---------- TARJETAS (repaso rápido) ----------
    f = frente (pregunta), b = reverso (respuesta) */
-const TARJETAS = [
+var TARJETAS = [
   { m:'c1', f:'UX vs UI', b:'UX es la experiencia global (necesidades, tareas, navegación). UI es la capa visual e interactiva (colores, tipografía, botones).' },
   { m:'c1', f:'Regla 60-30-10', b:'60 % dominante (fondos) · 30 % secundario (cabeceras, tarjetas) · 10 % acento (botones, avisos).' },
   { m:'c1', f:'Proceso de diseño en 4 pasos', b:'1. Investigación del usuario · 2. Diseño de la interfaz · 3. Prototipos · 4. Validación de usabilidad.' },
@@ -540,7 +549,7 @@ const TARJETAS = [
 
 /* ---------- PREGUNTAS DE DESARROLLO ----------
    q = enunciado, puntos = ideas que debe tener tu respuesta, modelo = respuesta modelo */
-const DESARROLLOS = [
+var DESARROLLOS = [
   { id:'d1', m:'c1', ra:'RA1', q:'Describe el proceso completo de diseño de una interfaz web.',
     puntos:['Investigación del usuario: hábitos, necesidades, contexto y tareas','Definir estructura y navegación','Boceto o wireframe (MockFlow)','Prototipo detallado (Figma) con colores, tipografías y versiones responsive','Validar con usuarios y corregir problemas de usabilidad','Implementar en HTML y CSS','Ventaja: menos cambios tardíos y responde a necesidades reales'],
     modelo:'Primero se investiga al usuario para conocer sus hábitos, necesidades, contexto y tareas. Con esa información se define la estructura y la navegación de la web. A continuación se crea un boceto o wireframe, por ejemplo con MockFlow, para organizar cabecera, menú, contenido, formularios y pie sin centrarse todavía en los detalles visuales. Después se prepara un prototipo más detallado en Figma, donde se concretan los colores, las tipografías, los botones, las tarjetas y las versiones responsive. Antes de programar se valida el flujo con usuarios o compañeros y se corrigen problemas de usabilidad. Por último se implementa en HTML y CSS. Este proceso reduce cambios tardíos y permite comprobar que la interfaz responde a las necesidades reales.' },
